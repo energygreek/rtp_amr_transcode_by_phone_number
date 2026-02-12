@@ -1,61 +1,120 @@
-# Usage
-This's a set of tools, in order to achieve 3 things:
-1. export rtp pcap by caller's phone number via find_sdp_by_caller_phone_number.sh
-2. extract amr from pcap  via amr_extractor
-3. transcode amr format to playable wav
+# Usage Guide
 
-Because step 1 and step 2 could generate multiple files, so you must do these steps one by one.
+This toolkit provides three functions:
 
-## export rtp pcap
+1. Export RTP PCAP files by caller phone number (`find_sdp_by_caller_phone_number.sh`)
+2. Extract AMR audio from RTP PCAP (`amr_extractor`)
+3. Transcode AMR to playable WAV (`amrnb-dec`)
 
-Usage: ./find_sdp_by_caller_phone_number.sh <sip pcap path> <phone number> [media pcap path] [rtp dump save directory]
+Since steps 1 and 2 may generate multiple output files, run each step individually and verify the results before proceeding.
 
-* PARAMETER1 is path of pcap contains SIP, which is REQUIRED
-* PARAMETER2 is the caller's phone number, which is REQUIRED
-* PARAMETER3 is path of pcap contains rtp, which is OPTIONAL. SIP pcap will be used if not set
-* PARAMETER4 is path of output path of rtp pcap, which is OPTIONAL. Current directory will be used if not set
+---
+
+## 1. Export RTP PCAP
+
+**Command:**
+
+```sh
+./find_sdp_by_caller_phone_number.sh <sip_pcap_path> <phone_number> [media_pcap_path] [output_directory]
+```
+
+### Parameters
+
+* **Parameter 1**: Path to the PCAP file containing SIP packets (**required**)
+* **Parameter 2**: Caller phone number (**required**)
+* **Parameter 3**: Path to the PCAP file containing RTP packets (**optional**)
+
+  * If not specified, the SIP PCAP will be used.
+* **Parameter 4**: Output directory for RTP PCAP files (**optional**)
+
+  * If not specified, the current directory will be used.
+
+### Example
+
+```sh
+./find_sdp_by_caller_phone_number.sh ./sip.pcap 1234567 ./rtp.pcap /tmp
+```
+
+### Output
+
+All extracted RTP PCAP files are saved in the specified directory.
+
+Filename format:
+
+```
+CallID-WiresharkFilter-rtp-dump.pcap
+```
 
 Example:
-```sh
-./find_sdp_by_caller_phone_number.sh ./sip.pcap  1234567  ./rtp.pcap /tmp
-```
 
-OUTPUT: All rtp pcap files will be save to specified directory, of which name format is CallID-WiresharkFilter-rtp-dump.pcap.
 ```sh
 $ ls /tmp
-'0TDR657WMIJfIvBprAyakzX9-ip.src==10.220.25.57&&udp.srcport==21380-rtp-dump.pcap'
-'0TDR657WMIJfIvBprAyakzX9-ip.src==10.220.25.87&&udp.srcport==28580-rtp-dump.pcap'
-'0TDR657WMIJfIvBprAyakzX9-ip.src==10.220.26.21&&udp.srcport==41780-rtp-dump.pcap'
+0TDR657WMIJfIvBprAyakzX9-ip.src==10.220.25.57&&udp.srcport==21380-rtp-dump.pcap
+0TDR657WMIJfIvBprAyakzX9-ip.src==10.220.25.87&&udp.srcport==28580-rtp-dump.pcap
+0TDR657WMIJfIvBprAyakzX9-ip.src==10.220.26.21&&udp.srcport==41780-rtp-dump.pcap
 ```
 
+---
 
-## extract amr
+## 2. Extract AMR
 
-Usage: ./amr_extractor -mode=${AMR_MODE}  ${AMR_PCAP}
+**Command:**
 
-* PARAMETER1 is RTP payload mode: oa (octet-aligned) or be (bandwidth-efficient)
-* PARAMETER2 is RTP pcap path
-
-Example
 ```sh
-./amr_extractor -mode=be  /tmp/'0TDR657WMIJfIvBprAyakzX9-ip.src==10.220.25.57&&udp.srcport==21380-rtp-dump.pcap'
+./amr_extractor -mode=<AMR_MODE> <AMR_PCAP>
 ```
 
-OUTPUT: All amr audio files will be save to current diretory, of which name format is output-SSRC.amr
+### Parameters
+
+* **AMR_MODE**: RTP payload mode
+
+  * `oa` → Octet-Aligned
+  * `be` → Bandwidth-Efficient
+* **AMR_PCAP**: RTP PCAP file path
+
+### Example
+
+```sh
+./amr_extractor -mode=be /tmp/0TDR657WMIJfIvBprAyakzX9-ip.src==10.220.25.57&&udp.srcport==21380-rtp-dump.pcap
+```
+
+### Output
+
+All extracted AMR audio files are saved in the current directory.
+
+Filename format:
+
+```
+output-SSRC.amr
+```
+
+Example:
+
 ```sh
 output-0x7CA9C6D2.amr
 ```
-## transcode
-Usage: ./amrnb-dec in.amr out.wav
 
-* PARAMETER1 is input amr audio file
-* PARAMETER2 is output wav file
+---
 
-Example
+## 3. Transcode AMR to WAV
+
+**Command:**
+
+```sh
+./amrnb-dec <input.amr> <output.wav>
+```
+
+### Parameters
+
+* **Parameter 1**: Input AMR audio file
+* **Parameter 2**: Output WAV file
+
+### Example
+
 ```sh
 ./amrnb-dec output-SSRC.amr output.wav
 ```
 
-Output
-It will generate the Specified wav file, that can playback by most audio player.
+### Output
 
+Generates the specified WAV file, playable by most audio players.
