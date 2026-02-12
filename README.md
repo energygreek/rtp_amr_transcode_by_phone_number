@@ -6,7 +6,8 @@ This toolkit provides three functions:
 2. Extract AMR audio from RTP PCAP (`amr_extractor`)
 3. Transcode AMR to playable WAV (`amrnb-dec`)
 
-Since steps 1 and 2 may generate multiple output files, run each step individually and verify the results before proceeding.
+Since steps 1 and 2 may generate multiple output files, run each step individually and verify the results before proceeding.  
+If the amr_extractor or amrnb-dec fails to execute cause of glibc, update your Linux kernel to version 5.15.0 or higher.
 
 ---
 
